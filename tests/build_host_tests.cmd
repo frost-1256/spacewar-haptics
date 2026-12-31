@@ -1,7 +1,7 @@
 @echo off
 rem Builds and runs the host tests (x64, AddressSanitizer). Never touches device hardware.
 rem   build_host_tests.cmd         all of them
-rem   build_host_tests.cmd NAME    one of spmi_test, haptics_test, driver_test, cli_test, studio_test, studio_ui_test
+rem   build_host_tests.cmd NAME    one of soc_profile_test, spmi_test, haptics_test, driver_test, cli_test, studio_test, studio_ui_test
 rem   build_host_tests.cmd studio_ui_test DIR   also writes pictures of every page
 rem   build_host_tests.cmd studio_app  only builds the x64 EpiHapticsStudio.exe for studio_app_test.py
 setlocal
@@ -14,7 +14,7 @@ set "INCLUDE=%INCLUDE%;%KIT%\Include\10.0.28000.0\ucrt;%KIT%\Include\10.0.28000.
 set "LIB=%LIB%;%KIT%\Lib\10.0.28000.0\ucrt\x64;%KIT%\Lib\10.0.28000.0\um\x64"
 for %%D in ("%~dp0..") do set "ROOT=%%~fD"
 set "TESTS=%~1"
-if not defined TESTS set "TESTS=spmi_test haptics_test driver_test cli_test studio_test studio_ui_test"
+if not defined TESTS set "TESTS=soc_profile_test spmi_test haptics_test driver_test cli_test studio_test studio_ui_test"
 for %%T in (%TESTS%) do call :run %%T %2 || exit /b 1
 echo HOST_TESTS_OK: %TESTS%
 exit /b 0

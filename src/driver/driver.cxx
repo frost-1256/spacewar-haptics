@@ -34,8 +34,8 @@ inline void* operator new(size_t, void* where) noexcept { return where; }
 namespace {
 
 constexpr ULONG kPage = 0x1000;
-constexpr ULONG kBackstopMarginMs = 400;    // preparation, braking and a late StopTimer
-constexpr ULONG kStopRetryMs = 50;
+constexpr ULONG kBackstopMarginMs = kActiveHapticsSocProfile.backstopMarginMs;    // preparation, braking and a late StopTimer
+constexpr ULONG kStopRetryMs = kActiveHapticsSocProfile.stopRetryMs;
 
 // ---------------------------------------------------------------------------------------
 // Hardware access

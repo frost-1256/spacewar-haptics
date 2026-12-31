@@ -7,14 +7,14 @@
 namespace epi {
 namespace haptics {
 
-inline constexpr uint32_t kDirectMaxMv = 1270;              // qcom,Vrms_mv
-inline constexpr uint32_t kDirectMaxMs = 2000;
-inline constexpr uint32_t kShortMv = 3600;                  // qcom,wf-vmax-mv of the stock effects
-inline constexpr uint32_t kAbsoluteMaxMv = 9150;            // qcom,vmax-mv
-inline constexpr uint32_t kBoostedMaxUs = 50000;            // for everything above kShortMv
-inline constexpr uint32_t kBoostedRestFactor = 20;          // rest before a boosted pulse, in pulse lengths
-inline constexpr uint32_t kShortMaxUs = 500000;
-inline constexpr uint32_t kFifoMaxSamples = 256;
+inline constexpr uint32_t kDirectMaxMv = kActiveHapticsSocProfile.directMaxVrmsMv;              // qcom,Vrms_mv
+inline constexpr uint32_t kDirectMaxMs = kActiveHapticsSocProfile.directMaxMs;
+inline constexpr uint32_t kShortMv = kActiveHapticsSocProfile.safeEffectVmaxMv;                  // qcom,wf-vmax-mv of the stock effects
+inline constexpr uint32_t kAbsoluteMaxMv = kActiveHapticsSocProfile.absoluteMaxVmaxMv;            // qcom,vmax-mv
+inline constexpr uint32_t kBoostedMaxUs = kActiveHapticsSocProfile.boostedMaxUs;            // for everything above kShortMv
+inline constexpr uint32_t kBoostedRestFactor = kActiveHapticsSocProfile.boostedRestFactor;          // rest before a boosted pulse, in pulse lengths
+inline constexpr uint32_t kShortMaxUs = kActiveHapticsSocProfile.shortMaxUs;
+inline constexpr uint32_t kFifoMaxSamples = kActiveHapticsSocProfile.fifoMaxSamples;
 
 // Pattern sample: amplitude (9 bits, two's complement), length code of the hardware.
 struct PatternSample { uint16_t Amplitude; uint8_t Period; };

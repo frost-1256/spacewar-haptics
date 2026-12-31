@@ -212,10 +212,11 @@ public:
     const SpmiCounters& BusCounters() const { return arb_.Counters(); }
 
 private:
-    static constexpr uint32_t kFaultCheckUs = 500;
-    static constexpr uint32_t kStopAttempts = 3;
-    static constexpr uint32_t kEnableDelayUs = 100;
-    static constexpr uint32_t kBoostWaitUs = 20000, kBoostPollUs = 200;
+    static constexpr uint32_t kFaultCheckUs = kActiveHapticsSocProfile.faultCheckUs;
+    static constexpr uint32_t kStopAttempts = kActiveHapticsSocProfile.stopAttempts;
+    static constexpr uint32_t kEnableDelayUs = kActiveHapticsSocProfile.enableDelayUs;
+    static constexpr uint32_t kBoostWaitUs = kActiveHapticsSocProfile.boostWaitUs;
+    static constexpr uint32_t kBoostPollUs = kActiveHapticsSocProfile.boostPollUs;
 
     HwError Fail(HwError error) { return error_ = error; }
     void CloseGate(uint32_t blocked)
@@ -363,7 +364,7 @@ private:
         uint32_t vmax = plan.VmaxMv;
         uint8_t clamp = 0;
         if (!Get(kBoost, revisions_[kBoost] == 0 ? boost::kV0Clamp : boost::kV1Clamp, &clamp)) return HwError::Bus;
-        if ((clamp & boost::kClamp5V) != 0 && vmax > 5000) vmax = 5000;
+        if ((clamp & boost::kClamp5V) != 0 && vmax > kActiveHapticsSocProfile.clampVmaxMv) vmax = kActiveHapticsSocProfile.clampVmaxMv;
 
         // From here on something may have to be undone.
         source_ = plan.Src;

@@ -13,14 +13,20 @@
 #pragma once
 #include <stddef.h>
 #include <stdint.h>
+#include "haptics_soc_profile.hxx"
 
 namespace epi {
 namespace haptics {
 
-// Physical addresses from the device tree of the phone, qcom,spmi@c440000.
-inline constexpr uint64_t kCorePhys = 0x0C440000, kChnlsPhys = 0x0C600000, kObsrvrPhys = 0x0E600000, kCnfgPhys = 0x0C40A000;
-inline constexpr uint32_t kCoreSize = 0x1100, kChnlsSize = 0x2000000, kObsrvrSize = 0x100000;
-inline constexpr uint32_t kEe = 0;                          // qcom,ee: the application processor
+// Physical addresses from the active SoC profile (SM7325: qcom,spmi@c440000).
+inline constexpr uint64_t kCorePhys = kActiveHapticsSocProfile.spmiCorePhys;
+inline constexpr uint64_t kChnlsPhys = kActiveHapticsSocProfile.spmiChnlsPhys;
+inline constexpr uint64_t kObsrvrPhys = kActiveHapticsSocProfile.spmiObsrvrPhys;
+inline constexpr uint64_t kCnfgPhys = kActiveHapticsSocProfile.spmiCnfgPhys;
+inline constexpr uint32_t kCoreSize = kActiveHapticsSocProfile.spmiCoreSize;
+inline constexpr uint32_t kChnlsSize = kActiveHapticsSocProfile.spmiChnlsSize;
+inline constexpr uint32_t kObsrvrSize = kActiveHapticsSocProfile.spmiObsrvrSize;
+inline constexpr uint32_t kEe = kActiveHapticsSocProfile.spmiAppsEe;                          // qcom,ee: the application processor
 
 inline constexpr uint32_t kCoreVersion = 0x000;
 inline constexpr uint32_t kCoreApidMap = 0x900;             // + 4 * APID
@@ -28,7 +34,7 @@ inline constexpr uint32_t kCnfgOwner = 0x700;               // + 4 * APID
 inline constexpr uint32_t kMaxApids = (kCoreSize - kCoreApidMap) / 4;
 static_assert(kMaxApids == 512, "APID map");
 
-constexpr bool IsVersion5(uint32_t version) { return version >> 28 == 5; }
+constexpr bool IsVersion5(uint32_t version) { return version >> 28 == kActiveHapticsSocProfile.spmiArbVersionMajor; }
 constexpr uint32_t MapPpid(uint32_t word) { return word >> 8 & 0xFFF; }
 constexpr uint32_t OwnerEe(uint32_t word) { return word & 7; }
 constexpr uint32_t ObserverOffset(uint32_t apid) { return kEe * 0x10000 + apid * 0x80; }
@@ -40,7 +46,7 @@ inline constexpr uint32_t kStatusDone = 1, kStatusFailure = 2, kStatusDenied = 4
 inline constexpr uint32_t kStatusDead = 0xFFFFFFFF;        // nothing answers
 enum Opcode : uint32_t { kOpExtWriteLong = 0, kOpExtReadLong = 1 };
 inline constexpr uint32_t kMaxTransfer = 8;
-inline constexpr uint32_t kPollLimitUs = 1000;
+inline constexpr uint32_t kPollLimitUs = kActiveHapticsSocProfile.spmiPollLimitUs;
 
 constexpr uint32_t Command(Opcode opcode, uint32_t reg, uint32_t bytes)
 {
@@ -51,7 +57,11 @@ enum class SpmiStatus : uint32_t { Ok, Refused, NotMapped, Busy, Timeout, Failur
 
 // The three peripherals of the haptics block on PMIC slave 3.
 enum Slot : uint32_t { kCfg, kPtn, kBoost, kSlots };
-inline constexpr uint32_t kPpid[kSlots] = {0x3F0, 0x3F1, 0x3F2};
+inline constexpr uint32_t kPpid[kSlots] = {
+    kActiveHapticsSocProfile.ppidCfg,
+    kActiveHapticsSocProfile.ppidPtn,
+    kActiveHapticsSocProfile.ppidBoost,
+};
 
 struct Peripheral {
     uint32_t MapEntries;        // APIDs that lead to this peripheral

@@ -10,7 +10,9 @@ namespace haptics {
 inline constexpr uint32_t kRegRevision1 = 0x00, kRegRevision2 = 0x01, kRegType = 0x04, kRegSubtype = 0x05;
 
 // Type << 8 | subtype, read from a Nothing Phone (1) on 2026-12-27.
-inline constexpr uint16_t kCfgId = 0x150A, kPtnId = 0x150B, kBoostId = 0x3101;
+inline constexpr uint16_t kCfgId = kActiveHapticsSocProfile.cfgId;
+inline constexpr uint16_t kPtnId = kActiveHapticsSocProfile.ptnId;
+inline constexpr uint16_t kBoostId = kActiveHapticsSocProfile.boostId;
 
 namespace cfg {
 inline constexpr uint32_t kStatusMsb = 0x09, kFaultStatus = 0x0C, kEnCtl = 0x46, kVmax = 0x48, kDrvWfSel = 0x49, kAutoShutdown = 0x4A,
@@ -51,8 +53,8 @@ constexpr bool WriteListed(uint32_t slot, uint32_t reg)
     return false;
 }
 
-inline constexpr uint32_t kLraPeriodUs = 5880;              // qcom,lra-period-us
-inline constexpr uint32_t kVmaxStepMv = 50;
+inline constexpr uint32_t kLraPeriodUs = kActiveHapticsSocProfile.lraPeriodUs;              // qcom,lra-period-us
+inline constexpr uint32_t kVmaxStepMv = kActiveHapticsSocProfile.vmaxStepMv;
 constexpr uint8_t EncodeVmax(uint32_t mv) { return static_cast<uint8_t>(mv / kVmaxStepMv); }    // rounds down
 
 // 5 us per count. With automatic calibration the clock runs 1024/1000 fast.
@@ -62,8 +64,13 @@ constexpr uint32_t EncodePeriod(uint32_t us, bool autoCalibration)
 }
 static_assert(EncodePeriod(kLraPeriodUs, false) == 1176 && EncodePeriod(kLraPeriodUs, true) == 1204, "170 Hz");
 
-inline constexpr uint8_t kBrakePattern[8] = {0xFF, 0x3F, 0x1F, 0, 0, 0, 0, 0};     // qcom,brake-pattern
-inline constexpr uint32_t kBrakeUs = 3 * kLraPeriodUs;
+inline constexpr uint8_t kBrakePattern[8] = {                                       // qcom,brake-pattern
+    kActiveHapticsSocProfile.brakePattern[0], kActiveHapticsSocProfile.brakePattern[1],
+    kActiveHapticsSocProfile.brakePattern[2], kActiveHapticsSocProfile.brakePattern[3],
+    kActiveHapticsSocProfile.brakePattern[4], kActiveHapticsSocProfile.brakePattern[5],
+    kActiveHapticsSocProfile.brakePattern[6], kActiveHapticsSocProfile.brakePattern[7],
+};
+inline constexpr uint32_t kBrakeUs = kActiveHapticsSocProfile.brakePeriods * kLraPeriodUs;
 
 } // namespace haptics
 } // namespace epi
